@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuditShield</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body data-state="loading">
+  <!-- Íconos Lucide (ISC) -->
+  <svg hidden>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-clean" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></symbol>
+    <symbol id="i-pick" viewBox="0 0 24 24"><path d="M12.034 12.681a.498.498 0 0 1 .647-.647l9 3.5a.5.5 0 0 1-.033.943l-3.444 1.068a1 1 0 0 0-.66.66l-1.067 3.443a.5.5 0 0 1-.943.033z"/><path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 3h1"/><path d="M9 21h2"/><path d="M14 3h1"/><path d="M3 9v1"/><path d="M21 9v2"/><path d="M3 14v1"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+  </svg>
+
+  <main class="view" id="viewMain">
+    <section class="hero">
+      <p class="host" id="currentHost">&nbsp;</p>
+      <button class="power" id="btnPower" type="button" role="switch" aria-checked="false" aria-labelledby="statusTitle currentHost">
+        <svg><use href="#i-power" /></svg>
+      </button>
+      <h1 id="statusTitle" aria-live="polite">&nbsp;</h1>
+      <p class="hint" id="statusHint">&nbsp;</p>
+      <button class="link" id="btnReload" type="button" hidden>Recargar página</button>
+    </section>
+
+    <section class="group">
+      <label class="row">
+        <span class="row-title">Todos los sitios</span>
+        <input class="switch" type="checkbox" role="switch" id="toggleGlobal" />
+      </label>
+      <button class="row" type="button" data-open="viewSettings">
+        <span class="row-title">Qué se bloquea</span>
+        <span class="row-value" id="settingsSummary"></span>
+        <svg class="chevron"><use href="#i-right" /></svg>
+      </button>
+      <button class="row" type="button" data-open="viewLog">
+        <span class="row-title">Bloqueados en esta pestaña</span>
+        <span class="row-value" id="statTotal">0</span>
+        <svg class="chevron"><use href="#i-right" /></svg>
+      </button>
+    </section>
+
+    <section class="tools" aria-label="Herramientas para esta página">
+      <button type="button" id="btnSweep" title="Quitar las capas que tapan la página y liberar el scroll"><svg><use href="#i-clean" /></svg>Limpiar</button>
+      <button type="button" id="btnPicker" title="Elegir con el mouse un elemento para ocultarlo"><svg><use href="#i-pick" /></svg>Ocultar</button>
+      <button type="button" id="btnRestore" title="Volver a mostrar lo ocultado en esta página"><svg><use href="#i-undo" /></svg>Restaurar</button>
+    </section>
+  </main>
+
+  <main class="view" id="viewSettings" hidden>
+    <header class="nav">
+      <button class="back" type="button" data-back><svg><use href="#i-left" /></svg>Atrás</button>
+      <h2>Qué se bloquea</h2>
+    </header>
+    <section class="group">
+      <label class="row"><span class="row-text"><span class="row-title">Ventanas emergentes</span><span class="row-desc">Pop-ups y pestañas ocultas</span></span><input class="switch" type="checkbox" role="switch" data-setting="blockPopups" /></label>
+      <label class="row"><span class="row-text"><span class="row-title">Redes de anuncios</span><span class="row-desc">PopAds, ExoClick, Adsterra y otras</span></span><input class="switch" type="checkbox" role="switch" data-setting="blockNetworkAds" /></label>
+      <label class="row"><span class="row-text"><span class="row-title">Redirecciones</span><span class="row-desc">Saltos forzados a otro sitio</span></span><input class="switch" type="checkbox" role="switch" data-setting="blockRedirects" /></label>
+      <label class="row"><span class="row-text"><span class="row-title">Capas sobre la página</span><span class="row-desc">Modales y capas invisibles</span></span><input class="switch" type="checkbox" role="switch" data-setting="blockOverlays" /></label>
+      <label class="row"><span class="row-text"><span class="row-title">Alertas y notificaciones</span><span class="row-desc">Mensajes y avisos al salir</span></span><input class="switch" type="checkbox" role="switch" data-setting="blockDialogs" /></label>
+    </section>
+    <section class="group">
+      <label class="row"><span class="row-text"><span class="row-title">Modo estricto</span><span class="row-desc">Ningún sitio puede abrir pestañas nuevas</span></span><input class="switch" type="checkbox" role="switch" id="toggleStrict" /></label>
+    </section>
+    <p class="footnote">Se aplica a todos los sitios encendidos.</p>
+  </main>
+
+  <main class="view" id="viewLog" hidden>
+    <header class="nav">
+      <button class="back" type="button" data-back><svg><use href="#i-left" /></svg>Atrás</button>
+      <h2>Bloqueados</h2>
+    </header>
+    <dl class="stats">
+      <div><dd id="statPopups">0</dd><dt>Ventanas</dt></div>
+      <div><dd id="statOverlays">0</dd><dt>Capas</dt></div>
+      <div><dd id="statDialogs">0</dd><dt>Alertas</dt></div>
+    </dl>
+    <section class="group log" id="logList" tabindex="0" aria-label="Registro de bloqueos"></section>
+    <div class="log-actions" id="logActions">
+      <button class="link" type="button" id="btnCopyLog">Copiar registro</button>
+      <button class="link" type="button" id="btnClearLog">Vaciar</button>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>
