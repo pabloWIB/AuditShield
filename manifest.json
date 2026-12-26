@@ -8,8 +8,6 @@
     "tabs",
     "webNavigation",
     "storage",
-    "activeTab",
-    "scripting",
     "declarativeNetRequest"
   ],
   "host_permissions": [
