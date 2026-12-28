@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AuditShield - Bloqueador Total de Pop-ups",
   "short_name": "AuditShield",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Bloquea pop-ups, pop-unders, redes publicitarias, redirecciones forzadas, click-jackers, overlays (incluido Shadow DOM) y trampas durante auditorías web.",
   "permissions": [
     "tabs",
@@ -52,6 +52,9 @@
       "matches": [
         "<all_urls>"
       ],
+      "exclude_matches": [
+        "*://*.fiverr.com/*"
+      ],
       "js": [
         "inject.js"
       ],
@@ -62,6 +65,9 @@
     {
       "matches": [
         "<all_urls>"
+      ],
+      "exclude_matches": [
+        "*://*.fiverr.com/*"
       ],
       "js": [
         "content.js"

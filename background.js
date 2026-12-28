@@ -14,6 +14,10 @@ const DEFAULT_SETTINGS = {
   hiddenSelectors: {}
 };
 
+// Always off here. Keep in sync with exclude_matches in manifest.json and the frame check in the content scripts
+const ALWAYS_OFF = ['fiverr.com'];
+const isAlwaysOff = (host) => ALWAYS_OFF.some((d) => host === d || host.endsWith(`.${d}`));
+
 const DNR_RULESET_ID = 'popunder_rules';
 const DNR_ALLOW_RULE_ID = 10001;
 
@@ -54,9 +58,10 @@ async function syncDeclarativeRules() {
     const existing = await chrome.declarativeNetRequest.getDynamicRules();
     const removeRuleIds = existing.map((r) => r.id);
 
-    const disabledDomains = Array.isArray(cachedSettings.disabledDomains)
+    const userDomains = Array.isArray(cachedSettings.disabledDomains)
       ? cachedSettings.disabledDomains.filter((d) => typeof d === 'string' && d.trim().length > 0)
       : [];
+    const disabledDomains = [...new Set([...ALWAYS_OFF, ...userDomains])];
 
     const addRules = [];
     if (enableRuleset && disabledDomains.length > 0) {
@@ -120,7 +125,8 @@ function getOrigin(url) {
 function getEffectiveConfigForUrl(url, settings = cachedSettings) {
   const host = getHostname(url);
   const isDisabledDomain = host && Array.isArray(settings.disabledDomains) && settings.disabledDomains.includes(host);
-  const enabled = Boolean(settings.globalEnabled && !isDisabledDomain);
+  const alwaysOff = isAlwaysOff(host);
+  const enabled = Boolean(settings.globalEnabled && !isDisabledDomain && !alwaysOff);
   const domainStrict = host && Array.isArray(settings.strictDomains) && settings.strictDomains.includes(host);
 
   return {
@@ -170,7 +176,7 @@ async function saveSettings(patch) {
 
 // Turning a site on also turns the extension on if it was globally off
 async function toggleSite(host) {
-  if (!host) return;
+  if (!host || isAlwaysOff(host)) return;
   await ensureSettings();
   const others = cachedSettings.disabledDomains.filter((d) => d !== host);
   const isOn = cachedSettings.globalEnabled && others.length === cachedSettings.disabledDomains.length;
@@ -421,6 +427,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const logs = tabLogs.get(tabId) || [];
       sendResponse({
         settings: cachedSettings,
+        alwaysOff: ALWAYS_OFF,
         stats,
         logs
       });

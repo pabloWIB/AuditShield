@@ -2,6 +2,8 @@
 // Runs at document_start directly in the page's JavaScript context BEFORE site scripts execute.
 
 (() => {
+  // Frames de otros dominios dentro de Fiverr: el manifest solo excluye los de fiverr.com
+  if ([...location.ancestorOrigins].some((o) => /^https?:\/\/([^/]+\.)?fiverr\.com(:\d+)?$/.test(o))) return;
   if (window.__auditShieldMainInstalled) return;
   try {
     Object.defineProperty(window, '__auditShieldMainInstalled', {

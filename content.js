@@ -3,6 +3,8 @@
 // unlocks scroll, and provides an interactive manual element zapper.
 
 (() => {
+  // Frames de otros dominios dentro de Fiverr: el manifest solo excluye los de fiverr.com
+  if ([...location.ancestorOrigins].some((o) => /^https?:\/\/([^/]+\.)?fiverr\.com(:\d+)?$/.test(o))) return;
   if (window.__auditShieldContentInstalled) return;
   window.__auditShieldContentInstalled = true;
 

@@ -29,6 +29,8 @@ El ícono de la barra se ve gris donde está apagado. El número rojo indica cu�
 
 Si una página ya estaba cargada cuando hiciste el cambio, pulsa **Recargar página** para verla con el estado nuevo.
 
+En `fiverr.com` está siempre apagado y no se puede encender: la extensión no carga nada en esas páginas.
+
 ## Qué se bloquea
 
 Cada tipo se enciende o se apaga en **Qué se bloquea**:

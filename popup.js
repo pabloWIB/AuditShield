@@ -60,6 +60,8 @@ function render(state) {
   settings = state.settings;
   const paused = settings.disabledDomains.includes(currentHost);
 
+  const alwaysOff = state.alwaysOff.some((d) => currentHost === d || currentHost.endsWith(`.${d}`));
+
   let status = 'on';
   let title = 'Encendido';
   let hint = 'Toca para apagar en este sitio';
@@ -67,6 +69,10 @@ function render(state) {
     status = 'none';
     title = 'No disponible aquí';
     hint = 'Abre un sitio web para usarlo';
+  } else if (alwaysOff) {
+    status = 'off';
+    title = 'Siempre apagado aquí';
+    hint = 'AuditShield no actúa en este sitio';
   } else if (!settings.globalEnabled) {
     status = 'off';
     title = 'Apagado en todos los sitios';
@@ -80,10 +86,10 @@ function render(state) {
   $('currentHost').textContent = currentHost || 'Página del navegador';
   $('currentHost').title = currentHost;
   $('statusTitle').textContent = title;
-  $('statusHint').textContent = shortcut && currentHost ? `${hint} · ${shortcut}` : hint;
-  $('btnPower').disabled = status === 'none';
+  $('statusHint').textContent = shortcut && currentHost && !alwaysOff ? `${hint} · ${shortcut}` : hint;
+  $('btnPower').disabled = status === 'none' || alwaysOff;
   $('btnPower').setAttribute('aria-checked', String(status === 'on'));
-  toolButtons.forEach((b) => { b.disabled = status === 'none'; });
+  toolButtons.forEach((b) => { b.disabled = status === 'none' || alwaysOff; });
 
   $('toggleGlobal').checked = Boolean(settings.globalEnabled);
   settingInputs.forEach((i) => { i.checked = Boolean(settings[i.dataset.setting]); });
