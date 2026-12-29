@@ -135,9 +135,15 @@
   }
 
   try {
+    // Accessor instead of read-only: sites like LinkedIn reassign window.open and crash if that throws
+    let pageOpen = guardedOpen;
     Object.defineProperty(window, 'open', {
-      value: guardedOpen,
-      writable: false,
+      get() {
+        return config.enabled && config.blockPopups ? guardedOpen : pageOpen;
+      },
+      set(fn) {
+        pageOpen = fn;
+      },
       configurable: false
     });
   } catch {
@@ -160,8 +166,8 @@
             try {
               if (win.open !== guardedOpen) {
                 Object.defineProperty(win, 'open', {
-                  value: guardedOpen,
-                  writable: false,
+                  get: () => guardedOpen,
+                  set() {},
                   configurable: false
                 });
               }
